@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Water Balance Chart</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>Water Balance Chart</h1>
+          <p>Build a flow diagram, assign connector values, and check inlet/outlet balance.</p>
+        </div>
+        <div class="topbar-actions" aria-label="Project actions">
+          <button id="saveProject" type="button">Save</button>
+          <button id="loadProject" type="button">Load</button>
+          <button id="exportCsv" type="button">Export CSV</button>
+          <button id="exportExcel" type="button">Export Excel</button>
+          <button id="clearProject" type="button" class="danger">Clear</button>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <aside class="panel tools-panel" aria-label="Diagram tools">
+          <section class="tool-section">
+            <h2>Add Box</h2>
+            <label for="boxLabel">Label</label>
+            <select id="boxLabel"></select>
+            <button id="addBox" type="button" class="primary">Add Box</button>
+          </section>
+
+          <section class="tool-section">
+            <h2>Selected Flow</h2>
+            <p id="selectedFlowLabel" class="hint">Click a connector to edit it. Create one by selecting two box connection points.</p>
+            <div class="field-row">
+              <label for="selectedFlowValue">Value</label>
+              <input id="selectedFlowValue" type="text" inputmode="decimal" disabled>
+            </div>
+            <div class="field-row">
+              <label for="selectedFlowColor">Colour</label>
+              <select id="selectedFlowColor" disabled>
+                <option value="black">Black, Normal Stream</option>
+                <option value="green">Green, Recycled Stream</option>
+                <option value="red">Red, Loss/Discharge Stream</option>
+              </select>
+            </div>
+            <button id="deleteFlow" type="button" class="danger" disabled>Delete Flow</button>
+          </section>
+        </aside>
+
+        <section id="diagramArea" class="diagram-area" aria-label="Process flow diagram">
+          <svg id="connectorLayer" class="connector-layer" aria-hidden="true">
+            <defs>
+              <marker id="arrow-black" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z"></path>
+              </marker>
+              <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z"></path>
+              </marker>
+              <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z"></path>
+              </marker>
+            </defs>
+          </svg>
+          <div id="boxLayer" class="box-layer"></div>
+          <div id="emptyState" class="empty-state">Add boxes to begin.</div>
+          <input id="valueEditor" class="value-editor" type="text" inputmode="decimal" hidden>
+          <div id="connectorMenu" class="connector-menu" hidden>
+            <button type="button" data-action="color">Change connector colour</button>
+            <div class="menu-swatches" hidden>
+              <button type="button" class="swatch black" data-color="black" aria-label="Black connector"></button>
+              <button type="button" class="swatch green" data-color="green" aria-label="Green connector"></button>
+              <button type="button" class="swatch red" data-color="red" aria-label="Red connector"></button>
+            </div>
+            <button type="button" class="danger" data-action="delete">Delete connector</button>
+          </div>
+        </section>
+
+        <aside class="panel results-panel" aria-label="Flow database">
+          <section class="tool-section">
+            <h2>Box Balance</h2>
+            <div id="balanceList" class="balance-list"></div>
+          </section>
+
+          <section class="tool-section flow-table-section">
+            <h2>Flow Database</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Flow ID</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Value</th>
+                    <th>Colour</th>
+                  </tr>
+                </thead>
+                <tbody id="flowRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </aside>
+      </section>
+
+      <section class="calculator-panel" aria-label="Recycle Rate calculator">
+        <div>
+          <h2>Recycle Rate</h2>
+          <p>Sum of green streams divided by NEWater and Potable water outlets plus green streams.</p>
+        </div>
+        <dl class="calculator-metrics">
+          <div>
+            <dt>Green streams</dt>
+            <dd id="recycleGreenTotal">0</dd>
+          </div>
+          <div>
+            <dt>NEWater + Potable outlets</dt>
+            <dd id="recycleBoundaryOutlet">0</dd>
+          </div>
+          <div>
+            <dt>Denominator</dt>
+            <dd id="recycleDenominator">0</dd>
+          </div>
+          <div class="rate-card">
+            <dt>Recycle Rate</dt>
+            <dd id="recycleRate">0%</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <aside id="draftPanel" class="draft-panel" aria-label="Saved drafts" hidden>
+      <div class="draft-panel-head">
+        <div>
+          <h2>Drafts</h2>
+          <p>Load a saved water balance chart.</p>
+          <p id="draftStatus" class="draft-status"></p>
+        </div>
+        <button id="closeDraftPanel" type="button" aria-label="Close drafts">x</button>
+      </div>
+      <div id="draftList" class="draft-list"></div>
+    </aside>
+    <div id="draftBackdrop" class="draft-backdrop" hidden></div>
+
+    <input id="projectFile" type="file" accept="application/json" hidden>
+    <script src="app.js"></script>
+  </body>
+</html>
