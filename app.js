@@ -1,25 +1,23 @@
 const BOX_LABELS = [
   "NEWater",
   "Potable water",
+  "Rainwater",
   "Sewer",
-  "Evaporation/Loss",
-  "Raw Material",
-  "Storage",
-  "Mixer",
-  "Reactor",
-  "Separator",
-  "Heat Exchanger",
-  "Compressor",
-  "Pump",
-  "Product",
-  "Waste"
+  "Cooling tower",
+  "Boiler",
+  "Scrubber",
+  "Process",
+  "DI water system",
+  "Evaporation/Losses"
 ];
 
 const UNCHECKED_BOX_LABELS = new Set([
   "NEWater",
   "Potable water",
+  "Rainwater",
   "Sewer",
-  "Evaporation/Loss"
+  "Evaporation/Loss",
+  "Evaporation/Losses"
 ]);
 
 const RECYCLE_OUTLET_LABELS = new Set([
