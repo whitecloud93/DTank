@@ -317,6 +317,13 @@ function startDrag(event, boxId) {
   window.addEventListener("pointercancel", stopDrag);
 }
 
+function boxCenter(box) {
+  return {
+    x: box.x + 75,
+    y: box.y + 39
+  };
+}
+
 function portPosition(box, port) {
   const positions = {
     top: { x: box.x + BOX_WIDTH / 2, y: box.y },
@@ -341,14 +348,36 @@ function connectorGeometry(flow, from, to) {
   const toPort = flow.toPort ?? "left";
   const start = portPosition(from, fromPort);
   const end = portPosition(to, toPort);
+  const startVector = portVector(fromPort);
+  const endVector = portVector(toPort);
+  const stubLength = 28;
+  const startStub = {
+    x: start.x + startVector.x * stubLength,
+    y: start.y + startVector.y * stubLength
+  };
+  const endStub = {
+    x: end.x + endVector.x * stubLength,
+    y: end.y + endVector.y * stubLength
+  };
+  const sourceIsHorizontal = startVector.x !== 0;
+  const bendAnchor = sourceIsHorizontal
+    ? { x: (startStub.x + endStub.x) / 2, y: startStub.y }
+    : { x: startStub.x, y: (startStub.y + endStub.y) / 2 };
+  const bendExit = sourceIsHorizontal
+    ? { x: bendAnchor.x, y: endStub.y }
+    : { x: endStub.x, y: bendAnchor.y };
+  const points = [start, startStub, bendAnchor, bendExit, endStub, end];
+  const path = points
+    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
+    .join(" ");
   return {
     start,
     end,
     mid: {
-      x: (start.x + end.x) / 2,
-      y: (start.y + end.y) / 2
+      x: (bendAnchor.x + bendExit.x) / 2,
+      y: (bendAnchor.y + bendExit.y) / 2
     },
-    path: `M ${start.x} ${start.y} L ${end.x} ${end.y}`
+    path
   };
 }
 
