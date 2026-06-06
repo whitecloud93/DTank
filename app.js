@@ -341,26 +341,14 @@ function connectorGeometry(flow, from, to) {
   const toPort = flow.toPort ?? "left";
   const start = portPosition(from, fromPort);
   const end = portPosition(to, toPort);
-  const startVector = portVector(fromPort);
-  const endVector = portVector(toPort);
-  const distance = Math.hypot(end.x - start.x, end.y - start.y);
-  const handle = Math.max(60, Math.min(180, distance * 0.45));
-  const c1 = {
-    x: start.x + startVector.x * handle,
-    y: start.y + startVector.y * handle
-  };
-  const c2 = {
-    x: end.x + endVector.x * handle,
-    y: end.y + endVector.y * handle
-  };
   return {
     start,
     end,
     mid: {
-      x: (start.x + end.x + c1.x + c2.x) / 4,
-      y: (start.y + end.y + c1.y + c2.y) / 4
+      x: (start.x + end.x) / 2,
+      y: (start.y + end.y) / 2
     },
-    path: `M ${start.x} ${start.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${end.x} ${end.y}`
+    path: `M ${start.x} ${start.y} L ${end.x} ${end.y}`
   };
 }
 
